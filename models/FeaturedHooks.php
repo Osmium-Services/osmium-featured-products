@@ -14,7 +14,7 @@ class FeaturedHooks
     /**
      * featured.products: the featured product ids in display order, for core to turn into product cards.
      *
-     * @param array{dataSource: object} $payload
+     * @param array{dataSource: \Osmium\Core\Library\OsmiumPDO} $payload
      * @return array{productIds: int[]}
      */
     public static function featuredProducts(array $payload): array
@@ -25,7 +25,7 @@ class FeaturedHooks
     /**
      * dashboard.widgets: a card when a slot is empty or points at a product that cannot be shown.
      *
-     * @param array{osmium: object, role: string} $payload
+     * @param array{osmium: \Osmium\Core\Osmium, role: string} $payload
      * @return array<string, mixed>|null
      */
     public static function dashboard(array $payload): ?array

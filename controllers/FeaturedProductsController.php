@@ -134,7 +134,7 @@ class FeaturedProductsController extends AdminController
     }
 
     /**
-     * @param list<array<string, mixed>> $slots
+     * @param array<int, array<string, mixed>> $slots
      * @return array<int, int>
      */
     private function slotsByProductId(array $slots): array

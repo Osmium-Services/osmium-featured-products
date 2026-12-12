@@ -23,6 +23,7 @@ final class FeaturedWidgetTest extends TestCase
     public function test_it_lists_each_problem_slot_and_the_empty_slots_with_a_count_of_both(): void
     {
         $card = FeaturedWidget::build(emptyCount: 2, problems: [['title' => 'Jinko Tiger', 'issues' => ['No image', 'No price']]]);
+        $this->assertNotNull($card);
 
         $this->assertSame(3, $card['count']);
         $this->assertSame('Jinko Tiger', $card['lines'][0]['text']);
@@ -34,6 +35,7 @@ final class FeaturedWidgetTest extends TestCase
     public function test_one_empty_slot_is_singular(): void
     {
         $card = FeaturedWidget::build(emptyCount: 1, problems: []);
+        $this->assertNotNull($card);
 
         $this->assertSame('1 empty slot', $card['lines'][0]['text']);
     }

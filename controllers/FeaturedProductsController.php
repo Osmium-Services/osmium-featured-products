@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\FeaturedProducts\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Models\Model;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\FeaturedProducts\Models\FeaturedProduct;
@@ -26,9 +27,9 @@ class FeaturedProductsController extends AdminController
     {
         $this->registerLock();
 
-        $featured = new FeaturedProduct($this->osmium->dataSource);
+        $featured = new FeaturedProduct($this->database());
         $pagesById = Model::pagesById();
-        $imagesPath = $this->osmium->config->site->imagesPath;
+        $imagesPath = $this->config()->site->imagesPath;
 
         $slots = \array_map(fn(array $slot): array => $this->describeSlot($slot, $pagesById, $imagesPath), $featured->listCurrent());
         $slots = FeaturedRules::padToSlots($slots, FeaturedProduct::SLOT_COUNT);
@@ -179,7 +180,7 @@ class FeaturedProductsController extends AdminController
         $lockAcquired = $this->admin->lock->acquire(self::LOCK_RESOURCE);
         if ($needsLock && !$lockAcquired) $this->admin->jsonError('Locked by another user');
 
-        $featured = new FeaturedProduct($this->osmium->dataSource);
+        $featured = new FeaturedProduct($this->database());
         match ($action) {
             'update_slot' => $this->updateSlot($featured, $input),
             'clear_slot' => $this->clearSlot($featured, $input),
@@ -234,5 +235,15 @@ class FeaturedProductsController extends AdminController
         $featured->updateSorts($items);
 
         $this->admin->model->changelog->log(description: 'Reordered featured products', recordType: self::RECORD_TYPE);
+    }
+
+    private function config(): \Osmium\Core\Config
+    {
+        return $this->osmium->config ?? throw new \LogicException('The service needs the site config');
+    }
+
+    private function database(): OsmiumPDO
+    {
+        return $this->osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
     }
 }

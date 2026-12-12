@@ -15,8 +15,8 @@ class FeaturedRules
     {
         $path = \mb_strtolower(\trim($name));
         $path = \str_replace(['/', '\\', '&'], '', $path);
-        $path = \preg_replace('/[^a-z0-9-]+/', '-', $path);
-        $path = \preg_replace('/-+/', '-', $path);
+        $path = \preg_replace('/[^a-z0-9-]+/', '-', $path) ?? throw new \RuntimeException('Could not tidy the image folder name');
+        $path = \preg_replace('/-+/', '-', $path) ?? throw new \RuntimeException('Could not tidy the image folder name');
 
         return \trim($path, '-');
     }

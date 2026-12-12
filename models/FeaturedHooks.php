@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\FeaturedProducts\Models;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Models\Model;
 
 /**
@@ -31,9 +32,9 @@ class FeaturedHooks
     public static function dashboard(array $payload): ?array
     {
         $osmium = $payload['osmium'];
-        $slots = (new FeaturedProduct($osmium->dataSource))->listCurrent();
+        $slots = (new FeaturedProduct(self::database($osmium)))->listCurrent();
         $pagesById = Model::pagesById();
-        $imagesRoot = $_SERVER['DOCUMENT_ROOT'] . $osmium->config->site->imagesPath;
+        $imagesRoot = $_SERVER['DOCUMENT_ROOT'] . self::config($osmium)->site->imagesPath;
 
         $problems = [];
         foreach ($slots as $slot) {
@@ -48,5 +49,17 @@ class FeaturedHooks
         }
 
         return FeaturedWidget::build(emptyCount: FeaturedProduct::SLOT_COUNT - \count($slots), problems: $problems);
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function config(object $osmium): \Osmium\Core\Config
+    {
+        return $osmium->config ?? throw new \LogicException('The service needs the site config');
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function database(object $osmium): OsmiumPDO
+    {
+        return $osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
     }
 }

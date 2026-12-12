@@ -62,11 +62,16 @@ class FeaturedProduct extends Model
         }
     }
 
+    /** @param array<string, mixed> $bindings */
     private function run(string $file, array $bindings): void
     {
         $this->database->prepare(sql: $this->loadSqlFile($file), bindings: $bindings)->execute();
     }
 
+    /**
+     * @param array<string, mixed> $bindings
+     * @return list<array<string, mixed>>
+     */
     private function many(string $file, array $bindings): array
     {
         return $this->database->prepare(sql: $this->loadSqlFile($file), bindings: $bindings)->resultset();

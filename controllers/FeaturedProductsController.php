@@ -47,7 +47,7 @@ class FeaturedProductsController extends AdminController
         $this->setView('featured-products/' . ($lockStatus['lockedByOther'] ? 'locked.phtml' : 'index.phtml'));
     }
 
-    public function action()
+    public function action(): void
     {
         \header('Content-Type: application/json');
         $this->registerLock();
@@ -83,7 +83,13 @@ class FeaturedProductsController extends AdminController
         );
     }
 
-    /** A filled slot with its thumbnail, title, page url and what is wrong with it */
+    /**
+     * A filled slot with its thumbnail, title, page url and what is wrong with it
+     *
+     * @param array<int, array<string, mixed>> $pagesById
+     * @param array<string, mixed> $slot
+     * @return array<string, mixed>
+     */
     private function describeSlot(array $slot, array $pagesById, string $imagesPath): array
     {
         $thumbnail = FeaturedRules::thumbnailPath($slot['brand_name'] ?? '', $slot['model_name'] ?? '');
@@ -103,7 +109,12 @@ class FeaturedProductsController extends AdminController
         return $slot;
     }
 
-    /** Products an admin may pick: each needs a live page as well as a price and availability. A missing thumbnail is flagged, not hidden */
+    /**
+     * Products an admin may pick: each needs a live page as well as a price and availability. A missing thumbnail is flagged, not hidden
+     *
+     * @param array<int, array<string, mixed>> $pagesById
+     * @return list<array<string, mixed>>
+     */
     private function selectableProducts(FeaturedProduct $featured, array $pagesById, string $imagesPath): array
     {
         $selectable = [];
@@ -122,6 +133,10 @@ class FeaturedProductsController extends AdminController
         return $selectable;
     }
 
+    /**
+     * @param list<array<string, mixed>> $slots
+     * @return array<int, int>
+     */
     private function slotsByProductId(array $slots): array
     {
         $byProduct = [];
@@ -132,6 +147,7 @@ class FeaturedProductsController extends AdminController
         return $byProduct;
     }
 
+    /** @return array<string, mixed> */
     private function lockStatus(): array
     {
         $status = $this->admin->lock->getStatus(self::LOCK_RESOURCE);
@@ -140,6 +156,10 @@ class FeaturedProductsController extends AdminController
         return $status;
     }
 
+    /**
+     * @param array<string, mixed> $lockInfo
+     * @return array<string, mixed>
+     */
     private function enrichLockInfo(array $lockInfo): array
     {
         $nameParts = \explode(' ', $lockInfo['user_name'] ?? '');
@@ -152,6 +172,7 @@ class FeaturedProductsController extends AdminController
         return $lockInfo;
     }
 
+    /** @param array<string, mixed> $input */
     private function handleAction(string $action, array $input): void
     {
         $needsLock = \in_array($action, ['update_slot', 'clear_slot', 'reorder']);
@@ -167,6 +188,7 @@ class FeaturedProductsController extends AdminController
         };
     }
 
+    /** @param array<string, mixed> $input */
     private function updateSlot(FeaturedProduct $featured, array $input): void
     {
         $productId = $input['product_id'] ?? null;
@@ -188,6 +210,7 @@ class FeaturedProductsController extends AdminController
         );
     }
 
+    /** @param array<string, mixed> $input */
     private function clearSlot(FeaturedProduct $featured, array $input): void
     {
         $productId = $input['product_id'] ?? null;
@@ -202,6 +225,7 @@ class FeaturedProductsController extends AdminController
         );
     }
 
+    /** @param array<string, mixed> $input */
     private function reorder(FeaturedProduct $featured, array $input): void
     {
         $items = $input['items'] ?? [];
